@@ -1,0 +1,10 @@
+---
+# Prepare this machine to build and test images with QEMU.
+- name: Prepare this machine to build images
+  hosts: localhost
+  connection: local
+  become: true
+  roles:
+    - role: libre_devops.qemu_host
+      vars:
+        qemu_host_kvm_users: ["{{ lookup('ansible.builtin.env', 'USER') }}"]
