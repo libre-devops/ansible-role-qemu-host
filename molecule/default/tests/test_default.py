@@ -1,8 +1,13 @@
 """What the role installs, and that what it reports is there and works."""
 
 import json
+import os
 
 import pytest
+from testinfra.utils.ansible_runner import AnsibleRunner
+
+# Straight to each container: through Ansible, every command would start an Ansible of its own.
+testinfra_hosts = [f"podman://{name}" for name in AnsibleRunner(os.environ["MOLECULE_INVENTORY_FILE"]).get_hosts("all")]
 
 
 @pytest.fixture
