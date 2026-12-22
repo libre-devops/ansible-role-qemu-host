@@ -1,0 +1,17 @@
+---
+# QEMU, UEFI firmware and the tools image builds use. Empty means the role's own list for the
+# distribution, which is in vars/main.yml.
+qemu_host_packages: []
+# Packages to install as well.
+qemu_host_extra_packages: []
+
+# The accounts that may use KVM. Each must exist already.
+qemu_host_kvm_users: []
+
+# Stop with an error when the machine has no usable /dev/kvm. false only warns: QEMU still runs, by
+# emulation, many times slower.
+qemu_host_require_kvm: false
+
+# Red Hat's QEMU is /usr/libexec/qemu-kvm, which Packer and most scripts do not look for. This links
+# it as /usr/local/bin/qemu-system-x86_64. Has no effect on other distributions.
+qemu_host_link_binary: true

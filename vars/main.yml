@@ -1,0 +1,15 @@
+---
+# By distribution family. xorriso makes the seed discs cloud-init and unattended installers read.
+__qemu_host_packages:
+  Debian: [qemu-system-x86, qemu-utils, ovmf, xorriso, openssh-client, pigz]
+  RedHat: [qemu-kvm, qemu-img, edk2-ovmf, xorriso, openssh-clients, pigz]
+
+__qemu_host_binary:
+  Debian: /usr/bin/qemu-system-x86_64
+  RedHat: /usr/libexec/qemu-kvm
+
+# The first pair that exists. Newer distributions ship only the 4 MB firmware.
+__qemu_host_firmware:
+  - {code: /usr/share/OVMF/OVMF_CODE_4M.fd, vars: /usr/share/OVMF/OVMF_VARS_4M.fd}
+  - {code: /usr/share/edk2/ovmf/OVMF_CODE.fd, vars: /usr/share/edk2/ovmf/OVMF_VARS.fd}
+  - {code: /usr/share/OVMF/OVMF_CODE.fd, vars: /usr/share/OVMF/OVMF_VARS.fd}

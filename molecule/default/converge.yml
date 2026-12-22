@@ -1,0 +1,15 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: libre_devops.qemu_host
+      vars:
+        qemu_host_kvm_users: [builder]
+        qemu_host_extra_packages: [tree]
+  post_tasks:
+    - name: Keep the result for the tests
+      ansible.builtin.copy:
+        dest: /var/tmp/qemu-host-result.json
+        content: "{{ qemu_host_result | to_nice_json }}\n"
+        mode: "0644"

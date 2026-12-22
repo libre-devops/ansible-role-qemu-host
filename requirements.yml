@@ -1,0 +1,6 @@
+---
+# Collections the role, its examples and its tests use.
+collections:
+  # For Molecule's podman driver. The role itself needs no collections.
+  - name: containers.podman
+    version: ">=1.16.0,<2.0.0"

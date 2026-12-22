@@ -1,0 +1,4 @@
+---
+- name: Say when KVM access takes effect
+  ansible.builtin.debug:
+    msg: Sign out and in again, so the accounts added to the kvm group can use KVM.

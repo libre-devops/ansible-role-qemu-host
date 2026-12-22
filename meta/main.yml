@@ -1,0 +1,32 @@
+---
+galaxy_info:
+  namespace: libre_devops
+  role_name: qemu_host
+  author: Craig Thacker
+  company: Libre DevOps
+  description: >-
+    Prepare a machine to build and test VM images with QEMU, with UEFI firmware, image tools and
+    access to KVM
+  license: MIT
+  min_ansible_version: "2.16"
+  issue_tracker_url: https://github.com/libre-devops/ansible-role-qemu-host/issues
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+    - name: Debian
+      versions:
+        - bookworm
+    - name: Ubuntu
+      versions:
+        - noble
+  galaxy_tags:
+    - qemu
+    - kvm
+    - ovmf
+    - packer
+    - virtualization
+    - image
+    - ci
+
+dependencies: []

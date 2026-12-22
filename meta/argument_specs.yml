@@ -1,0 +1,41 @@
+---
+argument_specs:
+  main:
+    short_description: Prepare a machine to build and test VM images with QEMU
+    description:
+      - Installs QEMU, UEFI firmware and the tools image builds use, lets accounts use KVM,
+        and reports the paths a build needs.
+      - The result is left in qemu_host_result.
+    author:
+      - Craig Thacker
+    options:
+      qemu_host_packages:
+        description:
+          - What to install. Empty means the role's own list for the distribution.
+        type: list
+        elements: str
+        default: []
+      qemu_host_extra_packages:
+        description:
+          - Packages to install as well.
+        type: list
+        elements: str
+        default: []
+      qemu_host_kvm_users:
+        description:
+          - Accounts that may use KVM. Each must exist already.
+        type: list
+        elements: str
+        default: []
+      qemu_host_require_kvm:
+        description:
+          - Stop with an error when the machine has no /dev/kvm. false only says QEMU
+            will be slow.
+        type: bool
+        default: false
+      qemu_host_link_binary:
+        description:
+          - On Red Hat's family, link QEMU as /usr/local/bin/qemu-system-x86_64, where
+            Packer looks for it.
+        type: bool
+        default: true

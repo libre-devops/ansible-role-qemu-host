@@ -1,0 +1,8 @@
+---
+# Install the role straight from GitHub, pinned to a release tag:
+#   ansible-galaxy install -r requirements.yml
+roles:
+  - name: libre_devops.qemu_host
+    src: https://github.com/libre-devops/ansible-role-qemu-host.git
+    scm: git
+    version: 1.0.0

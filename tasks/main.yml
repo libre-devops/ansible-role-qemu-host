@@ -1,0 +1,90 @@
+---
+# Prepares a machine to build and test VM images with QEMU: packages, KVM access, and the paths a
+# build needs, left in qemu_host_result.
+
+- name: Check the distribution is supported
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] in __qemu_host_packages
+    fail_msg: "This role does not know {{ ansible_facts['distribution'] }}'s QEMU packages."
+    quiet: true
+
+- name: Install QEMU, UEFI firmware and the image tools
+  ansible.builtin.package:
+    name: "{{ (qemu_host_packages or __qemu_host_packages[ansible_facts['os_family']]) + qemu_host_extra_packages }}"
+    state: present
+  register: __qemu_host_install
+  until: __qemu_host_install is succeeded
+  retries: 5
+  delay: 30
+
+- name: Link QEMU where Packer looks for it
+  ansible.builtin.file:
+    src: "{{ __qemu_host_binary['RedHat'] }}"
+    dest: /usr/local/bin/qemu-system-x86_64
+    state: link
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - qemu_host_link_binary | bool
+
+# udev makes it on most systems, and gives it /dev/kvm.
+- name: Make sure the kvm group exists
+  ansible.builtin.group:
+    name: kvm
+    system: true
+
+- name: Let accounts use KVM
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: [kvm]
+    append: true
+  loop: "{{ qemu_host_kvm_users }}"
+  notify: Say when KVM access takes effect
+
+- name: Look for KVM
+  ansible.builtin.stat:
+    path: /dev/kvm
+  register: __qemu_host_kvm
+
+- name: Stop without KVM
+  ansible.builtin.assert:
+    that: __qemu_host_kvm.stat.exists
+    fail_msg: >-
+      This machine has no /dev/kvm. Turn on virtualisation in its firmware, or nested virtualisation
+      on its hypervisor.
+    quiet: true
+  when: qemu_host_require_kvm | bool
+
+- name: Say QEMU will be slow without KVM
+  ansible.builtin.debug:
+    msg: This machine has no /dev/kvm, so QEMU will emulate the processor, many times slower.
+  when: not __qemu_host_kvm.stat.exists
+
+- name: Look for UEFI firmware
+  ansible.builtin.stat:
+    path: "{{ item.code }}"
+  loop: "{{ __qemu_host_firmware }}"
+  loop_control:
+    label: "{{ item.code }}"
+  register: __qemu_host_firmware_files
+
+- name: Read QEMU's version
+  ansible.builtin.command: "{{ __qemu_host_binary[ansible_facts['os_family']] }} --version"
+  register: __qemu_host_version
+  changed_when: false
+
+- name: Keep what a build needs to know
+  vars:
+    __qemu_host_found: >-
+      {{ __qemu_host_firmware_files.results | selectattr('stat.exists') | map(attribute='item') | first
+         | default({'code': '', 'vars': ''}) }}
+  ansible.builtin.set_fact:
+    qemu_host_result:
+      binary: "{{ __qemu_host_binary[ansible_facts['os_family']] }}"
+      version: "{{ __qemu_host_version.stdout | regex_search('version ([0-9.]+)', '\\1') | first }}"
+      kvm: "{{ __qemu_host_kvm.stat.exists }}"
+      firmware_code: "{{ __qemu_host_found.code }}"
+      firmware_vars: "{{ __qemu_host_found.vars }}"
+
+- name: Say what is ready
+  ansible.builtin.debug:
+    var: qemu_host_result
