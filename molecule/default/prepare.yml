@@ -3,9 +3,17 @@
   hosts: all
   become: true
   tasks:
-    - name: Refresh Debian's package lists, which the image has none of
-      ansible.builtin.apt:
-        update_cache: true
+    # As on a machine whose lists were fetched a while ago: they name a file the mirror has dropped.
+    # python3-apt is there first, because Ansible refreshes the lists when it has to install it.
+    - name: Give the Debian family out-of-date package lists # noqa: command-instead-of-module
+      ansible.builtin.shell:
+        cmd: |
+          apt-get -o Acquire::GzipIndexes=false update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-apt
+          sed -i -E 's#^(Filename: .*/)pigz_#\1pigz-gone_#' /var/lib/apt/lists/*_Packages
+          sed -i -E 's/^ [0-9a-f]{64} / {{ '0' * 64 }} /' /var/lib/apt/lists/*Release
+          touch -d 2020-01-01 /var/lib/apt/lists/*Release
+      changed_when: true
       when: ansible_facts['os_family'] == 'Debian'
 
     - name: Create an account to build images with

@@ -8,6 +8,19 @@
     fail_msg: "This role does not know {{ ansible_facts['distribution'] }}'s QEMU packages."
     quiet: true
 
+# A mirror drops a package's old version when a new one arrives, so an old list names files that are
+# gone. Dnf refreshes its own lists.
+- name: Refresh the package lists
+  ansible.builtin.apt:
+    update_cache: true
+    lock_timeout: 300
+  register: __qemu_host_lists
+  until: __qemu_host_lists is succeeded
+  retries: 5
+  delay: 30
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
+
 - name: Install QEMU, UEFI firmware and the image tools
   ansible.builtin.package:
     name: "{{ (qemu_host_packages or __qemu_host_packages[ansible_facts['os_family']]) + qemu_host_extra_packages }}"
